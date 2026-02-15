@@ -1,0 +1,38 @@
+{
+  "name": "Expiry Tracker",
+  "short_name": "Expiry",
+  "description": "Modern PWA for pharmacy expiry tracking with GS1 parsing and camera scanner",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2196F3",
+  "theme_color": "#2196F3",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Scan Barcode",
+      "url": "/?action=scan",
+      "description": "Open camera scanner"
+    },
+    {
+      "name": "View Expired",
+      "url": "/?filter=expired",
+      "description": "View expired items"
+    }
+  ]
+}
