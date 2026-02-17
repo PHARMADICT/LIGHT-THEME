@@ -1,69 +1,63 @@
+/**
+ * Service Worker - Expiry Tracker v5.0.0
+ * Offline support & caching
+ */
+
 const CACHE_NAME = 'expiry-tracker-v5.0.0';
-const urlsToCache = [
+const ASSETS = [
   '/',
   '/index.html',
-  '/styles.css',
   '/app.js',
   '/manifest.json',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
   'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'
 ];
 
-// Install event
-self.addEventListener('install', event => {
-  event.waitUntil(
+// Install
+self.addEventListener('install', (e) => {
+  e.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('Opened cache');
-        return cache.addAll(urlsToCache);
-      })
+      .then(cache => cache.addAll(ASSETS))
       .then(() => self.skipWaiting())
   );
 });
 
-// Activate event
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
+// Activate
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then(keys => {
       return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
+        keys.filter(key => key !== CACHE_NAME)
+            .map(key => caches.delete(key))
       );
     }).then(() => self.clients.claim())
   );
 });
 
-// Fetch event
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        // Cache hit - return response
-        if (response) {
-          return response;
-        }
+// Fetch
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request)
+      .then(cached => {
+        if (cached) return cached;
         
-        // Clone the request
-        const fetchRequest = event.request.clone();
-        
-        return fetch(fetchRequest).then(response => {
-          // Check if valid response
-          if (!response || response.status !== 200 || response.type !== 'basic') {
+        return fetch(e.request)
+          .then(response => {
+            if (!response || response.status !== 200) {
+              return response;
+            }
+            
+            const clone = response.clone();
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(e.request, clone));
+            
             return response;
-          }
-          
-          // Clone the response
-          const responseToCache = response.clone();
-          
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseToCache);
+          })
+          .catch(() => {
+            if (e.request.destination === 'document') {
+              return caches.match('/index.html');
+            }
           });
-          
-          return response;
-        });
       })
   );
 });
