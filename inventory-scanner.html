@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GS1 Inventory Scanner</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .items-table th {
+            background: #f8fafc;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .items-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .items-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .camera-container {
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .camera-container.active {
+            display: block;
+        }
+
+        #video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: scan 2s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+            0%, 100% { transform: translateY(-50px); }
+            50% { transform: translateY(50px); }
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1e40af;
+        }
+
+        @media (max-width: 640px) {
+            .row, .button-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 GS1 Inventory Scanner</h1>
+        <p class="subtitle">Scan barcodes and manage inventory with auto-merge & export</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Items</div>
+                <div class="stat-value" id="totalItems">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Quantity</div>
+                <div class="stat-value" id="totalQty">0</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            💡 Scanning a barcode auto-fills Name, Expiry, and Batch from GS1 data. Duplicate barcodes auto-merge quantities.
+        </div>
+
+        <!-- Cloud Sync Settings -->
+        <div style="background: #f8fafc; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <h3 style="font-size: 16px; margin-bottom: 5px;">☁️ Cloud Sync</h3>
+                    <p style="font-size: 13px; color: #64748b;">Store data in cloud for multi-device access</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="cloudSyncToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div id="cloudSettings" style="display: none;">
+                <div class="input-group" style="margin-bottom: 10px;">
+                    <label style="font-size: 13px;">API Base URL</label>
+                    <input type="text" id="apiBaseUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+                </div>
+                <div class="input-group" style="margin-bottom: 10px;">
+                    <label style="font-size: 13px;">API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your API key">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-secondary" id="registerBtn" style="flex: 1;">🔑 Register New Account</button>
+                    <button class="btn-success" id="testConnectionBtn" style="flex: 1;">🔌 Test Connection</button>
+                </div>
+                <button class="btn-primary" id="syncNowBtn" style="width: 100%; margin-top: 10px;">🔄 Sync All Items Now</button>
+                <div id="syncStatus" style="margin-top: 10px; font-size: 13px; color: #64748b;"></div>
+            </div>
+        </div>
+
+        <div class="camera-container" id="cameraContainer">
+            <video id="video" autoplay playsinline></video>
+            <div class="scan-line"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="scanBtn">📸 Scan Barcode</button>
+            <button class="btn-secondary" id="manualBtn">✏️ Manual Entry</button>
+        </div>
+
+        <div id="manualForm" style="display: none;">
+            <div class="input-group">
+                <label>Barcode *</label>
+                <input type="text" id="barcode" placeholder="Enter or scan barcode">
+            </div>
+
+            <div class="input-group">
+                <label>RMS (Product Code)</label>
+                <input type="text" id="rms" placeholder="e.g., 30762">
+            </div>
+
+            <div class="input-group">
+                <label>Description/Name *</label>
+                <textarea id="description" placeholder="Product description"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Quantity *</label>
+                    <input type="number" id="quantity" value="1" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Expiry Date</label>
+                    <input type="date" id="expiry">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>Batch Number</label>
+                    <input type="text" id="batch" placeholder="Batch/LOT number">
+                </div>
+                <div class="input-group">
+                    <label>Location No</label>
+                    <input type="text" id="locationNo" placeholder="e.g., 30762">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Location Name</label>
+                <input type="text" id="locationName" placeholder="e.g., BOOTS OASIS">
+            </div>
+
+            <button class="btn-success" id="addBtn" style="width: 100%;">➕ Add Item</button>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="font-size: 20px; color: #1e293b;">Scanned Items</h2>
+                <div>
+                    <button class="btn-success" id="exportBtn" style="margin-right: 10px;">📥 Export CSV</button>
+                    <button class="btn-danger" id="clearBtn">🗑️ Clear All</button>
+                </div>
+            </div>
+            
+            <div id="itemsList"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        // IndexedDB Setup
+        let db;
+        const DB_NAME = 'InventoryDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'items';
+        let cloudSyncEnabled = false;
+        let apiBaseUrl = 'http://localhost:3000';
+        let apiKey = '';
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('cloudSettings');
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                cloudSyncEnabled = settings.enabled || false;
+                apiBaseUrl = settings.apiBaseUrl || 'http://localhost:3000';
+                apiKey = settings.apiKey || '';
+                
+                document.getElementById('cloudSyncToggle').checked = cloudSyncEnabled;
+                document.getElementById('apiBaseUrl').value = apiBaseUrl;
+                document.getElementById('apiKey').value = apiKey;
+                
+                if (cloudSyncEnabled) {
+                    document.getElementById('cloudSettings').style.display = 'block';
+                }
+            }
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            const settings = {
+                enabled: cloudSyncEnabled,
+                apiBaseUrl: apiBaseUrl,
+                apiKey: apiKey
+            };
+            localStorage.setItem('cloudSettings', JSON.stringify(settings));
+        }
+
+        // Cloud Sync Toggle
+        document.getElementById('cloudSyncToggle').addEventListener('change', (e) => {
+            cloudSyncEnabled = e.target.checked;
+            document.getElementById('cloudSettings').style.display = cloudSyncEnabled ? 'block' : 'none';
+            saveSettings();
+            
+            if (cloudSyncEnabled) {
+                showToast('☁️ Cloud sync enabled - items will sync automatically');
+            } else {
+                showToast('📱 Local-only mode - data stays on device');
+            }
+        });
+
+        // Update API settings
+        document.getElementById('apiBaseUrl').addEventListener('change', (e) => {
+            apiBaseUrl = e.target.value;
+            saveSettings();
+        });
+
+        document.getElementById('apiKey').addEventListener('change', (e) => {
+            apiKey = e.target.value;
+            saveSettings();
+        });
+
+        // Register New Account
+        document.getElementById('registerBtn').addEventListener('click', async () => {
+            const username = prompt('Enter username:');
+            if (!username) return;
+            
+            const email = prompt('Enter email:');
+            if (!email) return;
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    apiKey = data.user.api_key;
+                    document.getElementById('apiKey').value = apiKey;
+                    saveSettings();
+                    
+                    showToast('✅ Account created! API key saved.');
+                    alert(`Your API Key (save this!):\n\n${apiKey}`);
+                } else {
+                    showToast('❌ Registration failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showToast('❌ Connection error: ' + error.message, 'error');
+            }
+        });
+
+        // Test Connection
+        document.getElementById('testConnectionBtn').addEventListener('click', async () => {
+            if (!apiKey) {
+                showToast('⚠️ Please enter API key first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/users/me`, {
+                    headers: { 'X-API-Key': apiKey }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(`✅ Connected as ${data.user.username}`);
+                    document.getElementById('syncStatus').textContent = `✅ Connected as ${data.user.username}`;
+                } else {
+                    showToast('❌ Invalid API key', 'error');
+                    document.getElementById('syncStatus').textContent = '❌ Connection failed';
+                }
+            } catch (error) {
+                showToast('❌ Cannot connect to server', 'error');
+                document.getElementById('syncStatus').textContent = '❌ Server offline';
+            }
+        });
+
+        // Sync All Items to Cloud
+        document.getElementById('syncNowBtn').addEventListener('click', async () => {
+            if (!cloudSyncEnabled || !apiKey) {
+                showToast('⚠️ Enable cloud sync and add API key first', 'error');
+                return;
+            }
+
+            try {
+                const items = await getAllItemsFromDB();
+                
+                if (items.length === 0) {
+                    showToast('⚠️ No items to sync', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${apiBaseUrl}/api/items/sync`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify({ items })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(`✅ Synced! Added: ${data.results.added}, Merged: ${data.results.merged}`);
+                    document.getElementById('syncStatus').textContent = `✅ Last sync: ${new Date().toLocaleTimeString()}`;
+                } else {
+                    showToast('❌ Sync failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showToast('❌ Sync error: ' + error.message, 'error');
+            }
+        });
+
+        // Auto-sync item to cloud when added
+        async function syncItemToCloud(item) {
+            if (!cloudSyncEnabled || !apiKey) return;
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/items`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify(item)
+                });
+
+                if (response.ok) {
+                    console.log('✅ Item synced to cloud');
+                }
+            } catch (error) {
+                console.error('Cloud sync error:', error);
+            }
+        }
+
+        // Load from cloud on startup
+        async function loadFromCloud() {
+            if (!cloudSyncEnabled || !apiKey) return;
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/items`, {
+                    headers: { 'X-API-Key': apiKey }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log(`📥 Loaded ${data.items.length} items from cloud`);
+                    // Optional: merge with local data
+                }
+            } catch (error) {
+                console.error('Load from cloud error:', error);
+            }
+        }
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        objectStore.createIndex('barcode', 'barcode', { unique: false });
+                    }
+                };
+            });
+        }
+
+        function addItemToDB(item) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.add(item);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function updateItemInDB(item) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.put(item);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function getAllItemsFromDB() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function deleteItemFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.delete(id);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function clearAllItemsFromDB() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const objectStore = transaction.objectStore(STORE_NAME);
+                const request = objectStore.clear();
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // GS1 Barcode Parser
+        function parseGS1Barcode(barcode) {
+            const result = {
+                barcode: barcode,
+                name: '',
+                expiry: '',
+                batch: '',
+                quantity: 1
+            };
+
+            // GS1 Application Identifiers
+            const AI_GTIN = '01';      // Product ID
+            const AI_BATCH = '10';     // Batch/Lot
+            const AI_EXPIRY = '17';    // Expiry Date (YYMMDD)
+            const AI_SERIAL = '21';    // Serial Number
+
+            // Check if it's a GS1 barcode (starts with AI)
+            if (barcode.startsWith('01')) {
+                let position = 0;
+                
+                while (position < barcode.length) {
+                    const ai = barcode.substr(position, 2);
+                    position += 2;
+
+                    if (ai === AI_GTIN) {
+                        // Next 14 digits are GTIN
+                        result.name = barcode.substr(position, 14);
+                        position += 14;
+                    } else if (ai === AI_BATCH) {
+                        // Variable length, read until next AI or end
+                        let batchEnd = position;
+                        while (batchEnd < barcode.length && !/^\d{2}$/.test(barcode.substr(batchEnd, 2))) {
+                            batchEnd++;
+                        }
+                        result.batch = barcode.substring(position, batchEnd);
+                        position = batchEnd;
+                    } else if (ai === AI_EXPIRY) {
+                        // Next 6 digits are YYMMDD
+                        const dateStr = barcode.substr(position, 6);
+                        if (dateStr.length === 6) {
+                            const yy = dateStr.substr(0, 2);
+                            const mm = dateStr.substr(2, 2);
+                            const dd = dateStr.substr(4, 2);
+                            const year = parseInt(yy) + 2000;
+                            result.expiry = `${year}-${mm}-${dd}`;
+                        }
+                        position += 6;
+                    } else {
+                        // Skip unknown AIs
+                        position += 10;
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        // Camera and Scanning
+        let stream = null;
+        let scanning = false;
+        const video = document.getElementById('video');
+        const cameraContainer = document.getElementById('cameraContainer');
+
+        document.getElementById('scanBtn').addEventListener('click', async () => {
+            if (!scanning) {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'environment' } 
+                    });
+                    video.srcObject = stream;
+                    cameraContainer.classList.add('active');
+                    scanning = true;
+                    scanBarcode();
+                    document.getElementById('scanBtn').textContent = '⏹️ Stop Scanning';
+                } catch (err) {
+                    showToast('Camera access denied: ' + err.message, 'error');
+                }
+            } else {
+                stopScanning();
+            }
+        });
+
+        function stopScanning() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraContainer.classList.remove('active');
+            scanning = false;
+            document.getElementById('scanBtn').textContent = '📸 Scan Barcode';
+        }
+
+        function scanBarcode() {
+            if (!scanning) return;
+
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                
+                if (code) {
+                    stopScanning();
+                    processBarcodeData(code.data);
+                    return;
+                }
+            }
+            
+            requestAnimationFrame(scanBarcode);
+        }
+
+        function processBarcodeData(barcodeData) {
+            const parsed = parseGS1Barcode(barcodeData);
+            
+            document.getElementById('barcode').value = parsed.barcode;
+            document.getElementById('description').value = parsed.name || 'Product ' + parsed.barcode;
+            document.getElementById('batch').value = parsed.batch;
+            document.getElementById('quantity').value = parsed.quantity;
+            
+            if (parsed.expiry) {
+                document.getElementById('expiry').value = parsed.expiry;
+            }
+            
+            document.getElementById('manualForm').style.display = 'block';
+            showToast('✅ Barcode scanned successfully!');
+        }
+
+        // Manual Entry Toggle
+        document.getElementById('manualBtn').addEventListener('click', () => {
+            const form = document.getElementById('manualForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        });
+
+        // Add Item with Auto-Merge
+        document.getElementById('addBtn').addEventListener('click', async () => {
+            const barcode = document.getElementById('barcode').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+            if (!barcode || !description) {
+                showToast('⚠️ Barcode and Description are required!', 'error');
+                return;
+            }
+
+            const newItem = {
+                rms: document.getElementById('rms').value.trim(),
+                description: description,
+                barcode: barcode,
+                quantity: quantity,
+                expiry: document.getElementById('expiry').value,
+                batch: document.getElementById('batch').value.trim(),
+                locationNo: document.getElementById('locationNo').value.trim(),
+                locationName: document.getElementById('locationName').value.trim(),
+                timestamp: new Date().toISOString()
+            };
+
+            // Check for existing item with same barcode
+            const allItems = await getAllItemsFromDB();
+            const existingItem = allItems.find(item => 
+                item.barcode === newItem.barcode && 
+                item.batch === newItem.batch &&
+                item.expiry === newItem.expiry
+            );
+
+            if (existingItem) {
+                // Merge quantities
+                existingItem.quantity += newItem.quantity;
+                await updateItemInDB(existingItem);
+                showToast(`✅ Merged! Added ${quantity} to existing item (Total: ${existingItem.quantity})`);
+                
+                // Sync to cloud
+                await syncItemToCloud(existingItem);
+            } else {
+                // Add new item
+                await addItemToDB(newItem);
+                showToast('✅ Item added successfully!');
+                
+                // Sync to cloud
+                await syncItemToCloud(newItem);
+            }
+
+            // Clear form
+            document.getElementById('barcode').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('quantity').value = '1';
+            document.getElementById('expiry').value = '';
+            document.getElementById('batch').value = '';
+            document.getElementById('rms').value = '';
+            document.getElementById('locationNo').value = '';
+            document.getElementById('locationName').value = '';
+
+            renderItems();
+        });
+
+        // Render Items
+        async function renderItems() {
+            const items = await getAllItemsFromDB();
+            const itemsList = document.getElementById('itemsList');
+            
+            document.getElementById('totalItems').textContent = items.length;
+            document.getElementById('totalQty').textContent = items.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (items.length === 0) {
+                itemsList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        <p>No items scanned yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            itemsList.innerHTML = `
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>RMS</th>
+                            <th>Description</th>
+                            <th>Barcode</th>
+                            <th>Qty</th>
+                            <th>Expiry</th>
+                            <th>Batch</th>
+                            <th>Location</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${items.map(item => `
+                            <tr>
+                                <td>${item.rms || '-'}</td>
+                                <td>${item.description}</td>
+                                <td>${item.barcode}</td>
+                                <td><strong>${item.quantity}</strong></td>
+                                <td>${item.expiry || '-'}</td>
+                                <td>${item.batch || '-'}</td>
+                                <td>${item.locationNo || '-'} ${item.locationName ? '(' + item.locationName + ')' : ''}</td>
+                                <td>
+                                    <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Delete Item
+        async function deleteItem(id) {
+            if (confirm('Delete this item?')) {
+                await deleteItemFromDB(id);
+                showToast('🗑️ Item deleted');
+                renderItems();
+            }
+        }
+
+        // Clear All
+        document.getElementById('clearBtn').addEventListener('click', async () => {
+            if (confirm('Clear all items? This cannot be undone!')) {
+                await clearAllItemsFromDB();
+                showToast('🗑️ All items cleared');
+                renderItems();
+            }
+        });
+
+        // Export CSV
+        document.getElementById('exportBtn').addEventListener('click', async () => {
+            const items = await getAllItemsFromDB();
+            
+            if (items.length === 0) {
+                showToast('⚠️ No items to export!', 'error');
+                return;
+            }
+
+            const headers = ['RMS', 'DESCRIPTION', 'BARCODE', 'QNTY', 'EXPIRY', 'BATCH', 'LOCATION NO', 'LOCATION NAME'];
+            const rows = items.map(item => [
+                item.rms || '',
+                item.description,
+                item.barcode,
+                item.quantity,
+                item.expiry || '',
+                item.batch || '',
+                item.locationNo || '',
+                item.locationName || ''
+            ]);
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showToast('📥 CSV exported successfully!');
+        });
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? '#dc2626' : '#1e293b';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Initialize
+        initDB().then(() => {
+            loadSettings();
+            renderItems();
+            loadFromCloud();
+            console.log('✅ Database initialized');
+        }).catch(err => {
+            console.error('Database error:', err);
+            showToast('⚠️ Database initialization failed', 'error');
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('✅ Service Worker registered');
+            });
+        }
+    </script>
+</body>
+</html>

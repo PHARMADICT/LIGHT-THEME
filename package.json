@@ -1,0 +1,28 @@
+{
+  "name": "gs1-inventory-api",
+  "version": "1.0.0",
+  "description": "Backend API for GS1 Inventory Scanner with PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "init-db": "node init-db.js"
+  },
+  "keywords": [
+    "inventory",
+    "barcode",
+    "gs1",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "pg": "^8.11.3",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
